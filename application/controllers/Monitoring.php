@@ -214,6 +214,9 @@ class Monitoring extends CI_Controller {
 		$filter_cmt_kirim .= " AND NOT (kbp.id_master_cmt = 85 AND DATE(kbp.create_date) < '2026-01-04')";
 		$filter_cmt_setor .= " AND NOT (kbp.id_master_cmt = 85 AND DATE(kbp.create_date) < '2026-01-04')";
 
+		// Filter tahun produksi: hanya tahun sekarang (20262027) atau n+1 (>= 20262027)
+		$filter_tahun = "AND p.tahun >= 20262027";
+
 		// KIRIM: Bulk query for idjenis and nama_jenis_po
 		$kirim_jenis = [];
 		$kirim_nama = [];
@@ -237,6 +240,7 @@ class Monitoring extends CI_Controller {
 			AND kbp.hapus=0 
 			AND mjp.tampil=1 
 			$filter_cmt_kirim
+			$filter_tahun
 			AND DATE(kbp.create_date) BETWEEN '$tanggal1' AND '$tanggal2' 
 			GROUP BY mjp.idjenis, mjp.nama_jenis_po, kbp.idpo
 		) sub 
@@ -279,6 +283,7 @@ class Monitoring extends CI_Controller {
 			AND kbp.hapus=0 
 			AND mjp.tampil=1 
 			$filter_cmt_setor
+			$filter_tahun
 			AND DATE(kbp.create_date) BETWEEN '$tanggal1' AND '$tanggal2' 
 			GROUP BY mjp.idjenis, mjp.nama_jenis_po, kbp.idpo
 		) sub 

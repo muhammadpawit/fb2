@@ -208,6 +208,7 @@ class Report extends CI_Model {
 			AND kbp.progress='$proses' 
 			AND kbp.hapus=0 
 			AND mjp.tampil=1 
+			AND p.tahun >= 20262027
 			AND kbp.id_master_cmt NOT IN(63) ";
 		$sql.=" AND NOT (kbp.id_master_cmt = 85 AND DATE(kbp.create_date) < '2026-01-04') ";
 		if(!empty($tanggal1)){
