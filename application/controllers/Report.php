@@ -390,8 +390,27 @@ class Report extends CI_Controller
 			}
 		}
 
+		// Sisa kas dari alokasi_transferan
+		$list_alokasi_sisa = [];
+		$sql_alokasi_sisa = "SELECT a.tanggal as tanggal FROM alokasi_transferan a 
+			WHERE a.hapus=0 
+			AND (a.pengalokasian IN (SELECT id FROM pengalokasian WHERE nama LIKE '%Sisa%') OR a.pengalokasian IN (5, 7, 16)) ";
+		if (!empty($cat)) {
+			$sql_alokasi_sisa .= " AND a.bagian='$cat' ";
+		}
+		$sql_alokasi_sisa .= " AND date(a.tanggal) BETWEEN '" . $data['tanggal1'] . "' AND '" . $data['tanggal2'] . "' GROUP BY date(a.tanggal) ";
+		$alokasi_sisa_dates = $this->GlobalModel->QueryManual($sql_alokasi_sisa);
+		if (!empty($alokasi_sisa_dates)) {
+			foreach ($alokasi_sisa_dates as $p) {
+				$list_alokasi_sisa[] = array(
+					'tanggal' => $p['tanggal'],
+					'bagian' => null,
+				);
+			}
+		}
+
 		$merger = [];
-		$merger = array_merge($tf, $sbl, $sbl3a, $listpengajuan, $listtimpotong, $listbuangbenang, $listgajifinishing, $list_sablon, $list_cmtjahit, $list_kasbon, $list_um_security, $list_insentif_security, $list_gaji_bulanan);
+		$merger = array_merge($tf, $sbl, $sbl3a, $listpengajuan, $listtimpotong, $listbuangbenang, $listgajifinishing, $list_sablon, $list_cmtjahit, $list_kasbon, $list_um_security, $list_insentif_security, $list_gaji_bulanan, $list_alokasi_sisa);
 		// pre($merger);
 		// Step 1: Sort the array by 'tanggal'
 		usort($merger, function ($a, $b) {

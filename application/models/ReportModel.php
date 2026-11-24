@@ -1337,9 +1337,23 @@ class ReportModel extends CI_Model {
 		}
 
 		$pengajuan = $this->db->query($sql_pengajuan, $params_pengajuan)->row();
-		
+		$total_pengajuan = !empty($pengajuan->total) ? $pengajuan->total : 0;
 
-		return $data['total'] + $pengajuan->total;
+		// Query alokasi_transferan untuk kategori Sisa Kas
+		$sql_alokasi = "SELECT SUM(nominal) as total FROM alokasi_transferan 
+			WHERE hapus = 0 AND DATE(tanggal) = ? 
+			AND (pengalokasian IN (SELECT id FROM pengalokasian WHERE nama LIKE '%Sisa%') OR (pengalokasian IN (5, 7, 16)))";
+		$params_alokasi = [$tanggal];
+		if (!empty($bagian)) {
+			$sql_alokasi .= " AND bagian = ?";
+			$params_alokasi[] = $bagian;
+		}
+		$alokasi = $this->db->query($sql_alokasi, $params_alokasi)->row();
+		$total_alokasi = !empty($alokasi->total) ? $alokasi->total : 0;
+
+		$total_aruskas = !empty($data['total']) ? $data['total'] : 0;
+
+		return $total_aruskas + $total_pengajuan + $total_alokasi;
 	}
 
 	public function rekapjml($bulan,$tahun,$idcmt,$cmtkat,$progress){

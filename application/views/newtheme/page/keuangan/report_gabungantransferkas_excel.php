@@ -48,13 +48,13 @@
           <td><?php echo ($p['kasmasuk'])?></td>
           <td></td>
           <td><?php echo ($p['masukkonveksi'])?></td>
-          <td><?php echo ($p['masukkonveksi']-$p['keluarkonveksi'])?></td>
+          <td><?php echo !empty($p['sisa_konveksi']) ? $p['sisa_konveksi'] : ($p['masukkonveksi']-$p['keluarkonveksi'])?></td>
           <td></td>
           <td><?php echo ($p['masukbordir'])?></td>
-          <td><?php echo ($p['masukbordir']-$p['keluarbordir'])?></td>
+          <td><?php echo !empty($p['sisa_bordir']) ? $p['sisa_bordir'] : ($p['masukbordir']-$p['keluarbordir'])?></td>
           <td></td>
           <td><?php echo ($p['masuksablon'])?></td>
-          <td><?php echo ($p['masuksablon']-$p['keluarsablon'])?></td>
+          <td><?php echo !empty($p['sisa_sablon']) ? $p['sisa_sablon'] : ($p['masuksablon']-$p['keluarsablon'])?></td>
           <td><?php echo $p['keterangan']?></td>
         </tr>
         <?php if($p['konveksi']){?>
