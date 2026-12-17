@@ -1697,6 +1697,7 @@ class Gudang extends CI_Controller
 		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', null);
 		$viewData['satuan'] = $this->GlobalModel->getData('master_satuan_barang', null);
 		$viewData['products'] = $this->GlobalModel->getData('product', array('hapus' => 0));
+		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
 
 		$viewData['katpeng'] = array(1 => 'SABLON', 2 => 'BORDIR', 3 => 'KONVEKSI', 4 => 'SUKABUMI');
 		if (isset($get['sukabumi'])) {
@@ -1784,6 +1785,13 @@ class Gudang extends CI_Controller
 				if ($p['pembayaran'] == 2) {
 					$transfer += ($p['harga'] * $p['jumlah']);
 				}
+				$supplier_id_val = isset($p['supplier_id']) && !empty($p['supplier_id']) ? $p['supplier_id'] : null;
+				if (empty($supplier_id_val) && !empty($p['supplier'])) {
+					$sup_row = $this->db->query("SELECT id FROM master_supplier WHERE hapus = 0 AND LOWER(TRIM(nama)) = " . $this->db->escape(strtolower(trim($p['supplier']))) . " LIMIT 1")->row_array();
+					if (!empty($sup_row)) {
+						$supplier_id_val = $sup_row['id'];
+					}
+				}
 				$rip = array(
 					'idpengajuan' => $id,
 					'nama_item' => $p['nama_item'],
@@ -1791,7 +1799,7 @@ class Gudang extends CI_Controller
 					'satuan' => $p['satuan'],
 					'harga' => $p['harga'],
 					'pembayaran' => $p['pembayaran'],
-					'supplier_id' => isset($p['supplier_id']) && !empty($p['supplier_id']) ? $p['supplier_id'] : null,
+					'supplier_id' => $supplier_id_val,
 					'supplier' => $p['supplier'],
 					'product_id' => isset($p['product_id']) && !empty($p['product_id']) ? $p['product_id'] : null,
 					'keterangan' => $p['keterangan'],
@@ -1982,6 +1990,7 @@ class Gudang extends CI_Controller
 		$viewData['edit'] = BASEURL . 'Gudang/pengajuaneditallsave';
 		$viewData['page'] = 'newtheme/page/gudang/pengajuan/editall';
 		$viewData['products'] = $this->GlobalModel->getData('product', array('hapus' => 0));
+		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
 		$get = $this->input->get();
 		if (isset($get['acc'])) {
 			$viewData['editacc'] = 1;
@@ -2013,13 +2022,20 @@ class Gudang extends CI_Controller
 					}
 				}
 
+				$supplier_id_val = isset($p['supplier_id']) && !empty($p['supplier_id']) ? $p['supplier_id'] : null;
+				if (empty($supplier_id_val) && !empty($p['supplier'])) {
+					$sup_row = $this->db->query("SELECT id FROM master_supplier WHERE hapus = 0 AND LOWER(TRIM(nama)) = " . $this->db->escape(strtolower(trim($p['supplier']))) . " LIMIT 1")->row_array();
+					if (!empty($sup_row)) {
+						$supplier_id_val = $sup_row['id'];
+					}
+				}
 				$update = array(
 					'nama_item' => $p['nama_item'],
 					'jumlah' => $p['jumlah'],
 					'satuan' => $p['satuan'],
 					'harga' => $p['harga'],
 					'pembayaran' => $p['pembayaran'],
-					'supplier_id' => isset($p['supplier_id']) && !empty($p['supplier_id']) ? $p['supplier_id'] : null,
+					'supplier_id' => $supplier_id_val,
 					'supplier' => $p['supplier'],
 					'product_id' => isset($p['product_id']) && !empty($p['product_id']) ? $p['product_id'] : null,
 					'keterangan' => $p['keterangan'],
@@ -4803,6 +4819,7 @@ class Gudang extends CI_Controller
 		$viewData['adminkeu'] = isset($adminkeu['nama']) ? $adminkeu['nama'] : '';
 		$viewData['edit'] = BASEURL . 'Gudang/pengajuaneditallsave';
 		$viewData['products'] = $this->GlobalModel->getData('product', array('hapus' => 0));
+		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
 		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', null);
 		$get = $this->input->get();
 		if (isset($get['acc'])) {
@@ -4817,6 +4834,7 @@ class Gudang extends CI_Controller
 		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', null);
 		$viewData['satuan'] = $this->GlobalModel->getData('master_satuan_barang', null);
 		$viewData['products'] = $this->GlobalModel->getData('product', array('hapus' => 0));
+		$viewData['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
 		$viewData['katpeng'] = array(1 => 'SABLON', 2 => 'BORDIR', 3 => 'KONVEKSI', 4 => 'SUKABUMI');
 		$this->load->view('newtheme/page/gudang/pengajuan/add_modal_body', $viewData);
 	}

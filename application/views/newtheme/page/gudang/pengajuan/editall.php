@@ -102,7 +102,7 @@
 
                             <div class="table-responsive">
 
-                                <table class="table mt-4" >
+                                <table class="table mt-4 nosearch" >
 
                                     <thead>
 
@@ -183,7 +183,17 @@
                                                 </select>
                                             </td>
 
-                                            <td><input type="text" name="products[<?php echo $i?>][supplier]" class="form-control" value="<?php echo $tem['supplier']; ?>"></td>
+                                            <td>
+                                                <select name="products[<?php echo $i?>][supplier_id]" class="form-control select2bs4 supplier-select" style="width:100%">
+                                                    <option value="">Pilih Supplier</option>
+                                                    <?php foreach ($supplier as $s) {
+                                                        $is_selected = (!empty($tem['supplier_id']) && $tem['supplier_id'] == $s['id']) || (empty($tem['supplier_id']) && strtolower(trim($tem['supplier'])) == strtolower(trim($s['nama'])));
+                                                    ?>
+                                                        <option value="<?php echo $s['id'] ?>" <?php echo $is_selected ? 'selected' : '' ?>><?php echo htmlspecialchars($s['nama'], ENT_QUOTES, 'UTF-8') ?></option>
+                                                    <?php } ?>
+                                                </select>
+                                                <input type="hidden" class="supplier-name" name="products[<?php echo $i?>][supplier]" value="<?php echo htmlspecialchars($tem['supplier'], ENT_QUOTES, 'UTF-8'); ?>">
+                                            </td>
 
                                             <td>
                                                 <textarea name="products[<?php echo $i?>][keterangan]" class="form-control"><?php echo $tem['keterangan']; ?></textarea>
@@ -385,7 +395,14 @@
         html += '<td><input type="text" value="-" class="form-control" name="products['+i+'][satuan]"></td>';
         html += '<td><input type="number" class="form-control harga" name="products['+i+'][harga]" onblur="updatetotal('+i+')" value="0"></td>';        
         html += '<td><select name="products['+i+'][pembayaran]" class="form-control" required><option value="-"></option><option value="1">Cash</option><option value="2">Transfer</option></select></td>';
-        html += '<td><input type="text" value="-" class="form-control" name="products['+i+'][supplier]"></td>';
+        <?php
+        $supplier_options_edit = '<option value="">Pilih Supplier</option>';
+        foreach ($supplier as $s) {
+            $supplier_options_edit .= '<option value="' . htmlspecialchars($s['id'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($s['nama'], ENT_QUOTES, 'UTF-8') . '</option>';
+        }
+        ?>
+        var supplierOptionsEditHtml = <?php echo json_encode($supplier_options_edit); ?>;
+        html += '<td><select name="products['+i+'][supplier_id]" class="form-control select2bs4 supplier-select" style="width:100%">' + supplierOptionsEditHtml + '</select><input type="hidden" class="supplier-name" name="products['+i+'][supplier]" value=""></td>';
         html+='<td><input type="text" value="-" class="form-control" name="products['+i+'][keterangan]"></td>';
         html+='<td><i class="fa fa-trash remove"></i></td>';
         html+='</tr>';

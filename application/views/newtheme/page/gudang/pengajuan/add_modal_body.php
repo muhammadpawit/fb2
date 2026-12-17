@@ -121,16 +121,28 @@
 
 <script type="text/javascript">
     var addIdx = 0;
+    <?php
+    $product_options = '<option value="">Pilih Barang</option>';
+    foreach ($products as $p) {
+        $product_options .= '<option value="' . htmlspecialchars($p['product_id'], ENT_QUOTES, 'UTF-8') . '" data-nama="' . htmlspecialchars($p['nama'], ENT_QUOTES, 'UTF-8') . '" data-price="' . htmlspecialchars($p['price'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($p['nama'], ENT_QUOTES, 'UTF-8') . '</option>';
+    }
+    $supplier_options = '<option value="">Pilih Supplier</option>';
+    foreach ($supplier as $s) {
+        $supplier_options .= '<option value="' . htmlspecialchars($s['id'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($s['nama'], ENT_QUOTES, 'UTF-8') . '</option>';
+    }
+    ?>
+    var productOptionsHtml = <?php echo json_encode($product_options); ?>;
+    var supplierOptionsHtml = <?php echo json_encode($supplier_options); ?>;
 
     function addTableRow() {
         var html = '<tr>' +
             '<td class="text-center pt-3">' + (addIdx + 1) + '</td>' +
-            '<td><select class="form-control select2-add item-select" name="products[' + addIdx + '][product_id]" required style="width:100%"><option value="">Pilih Barang</option><?php foreach ($products as $p) { ?><option value="<?php echo $p['product_id'] ?>" data-nama="<?php echo htmlspecialchars($p['nama']) ?>" data-price="<?php echo $p['price'] ?>"><?php echo $p['nama'] ?></option><?php } ?></select><input type="hidden" class="item-name" name="products[' + addIdx + '][nama_item]" value=""></td>' +
+            '<td><select class="form-control select2-add item-select" name="products[' + addIdx + '][product_id]" required style="width:100%">' + productOptionsHtml + '</select><input type="hidden" class="item-name" name="products[' + addIdx + '][nama_item]" value=""></td>' +
             '<td><input type="number" step="0.01" class="form-control text-center add-calc" name="products[' + addIdx + '][jumlah]" required></td>' +
             '<td><input type="text" class="form-control text-center" name="products[' + addIdx + '][satuan]" value="-"></td>' +
             '<td><input type="number" class="form-control text-right add-calc" name="products[' + addIdx + '][harga]" value="0"></td>' +
             '<td><select name="products[' + addIdx + '][pembayaran]" class="form-control add-pay" required><option value="1">CASH</option><option value="2">TRANSFER</option><option value="3">TEMPO</option></select></td>' +
-            '<td><select class="form-control select2-add supplier-select" name="products[' + addIdx + '][supplier_id]" style="width:100%"><option value="">Pilih Supplier</option><?php foreach ($supplier as $s) { ?><option value="<?php echo $s['id'] ?>"><?php echo $s['nama'] ?></option><?php } ?></select><input type="hidden" class="supplier-name" name="products[' + addIdx + '][supplier]" value=""></td>' +
+            '<td><select class="form-control select2-add supplier-select" name="products[' + addIdx + '][supplier_id]" style="width:100%">' + supplierOptionsHtml + '</select><input type="hidden" class="supplier-name" name="products[' + addIdx + '][supplier]" value=""></td>' +
             '<td><input type="text" class="form-control" name="products[' + addIdx + '][keterangan]" value="-"></td>' +
             '<td class="text-center"><button type="button" class="btn btn-danger btn-sm rounded-circle" onclick="$(this).closest(\'tr\').remove(); updateAddTotals();"><i class="fa fa-trash"></i></button></td>' +
             '</tr>';

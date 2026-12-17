@@ -25,12 +25,20 @@ class Verifikasibarangmasuk extends CI_Controller
 		$where_supplier = "";
 
 		if (!empty($supplier_id)) {
-			$supplier = $this->GlobalModel->getDataRow('master_supplier', array('id' => $supplier_id, 'hapus' => 0));
-			if (!empty($supplier)) {
-				$supplier_name = $this->db->escape(strtolower(trim($supplier['nama'])));
-				$where_supplier = " AND (d.supplier_id = " . (int)$supplier_id . " OR LOWER(TRIM(d.supplier)) = {$supplier_name}) ";
+			if (strpos($supplier_id, 'text:') === 0) {
+				$raw_name = substr($supplier_id, 5);
+				$supplier_name = $this->db->escape(strtolower(trim($raw_name)));
+				$where_supplier = " AND LOWER(TRIM(d.supplier)) = {$supplier_name} ";
 			} else {
-				return array();
+				$supplier = $this->GlobalModel->getDataRow('master_supplier', array('id' => $supplier_id, 'hapus' => 0));
+				if (!empty($supplier)) {
+					$clean_name = strtolower(trim($supplier['nama']));
+					$supplier_name = $this->db->escape($clean_name);
+					$supplier_name_like = $this->db->escape('%' . $clean_name . '%');
+					$where_supplier = " AND (d.supplier_id = " . (int)$supplier_id . " OR LOWER(TRIM(d.supplier)) = {$supplier_name} OR LOWER(d.supplier) LIKE {$supplier_name_like}) ";
+				} else {
+					return array();
+				}
 			}
 		}
 
@@ -66,6 +74,43 @@ class Verifikasibarangmasuk extends CI_Controller
 		return $this->GlobalModel->queryManual($sql);
 	}
 
+	private function _get_supplier_options($kategori)
+	{
+		$master = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
+		$existing_names = array();
+		foreach ($master as $m) {
+			$existing_names[strtolower(trim($m['nama']))] = true;
+		}
+
+		$sql = "
+			SELECT DISTINCT TRIM(d.supplier) AS supplier_name
+			FROM pengajuan_harian_new_detail d
+			JOIN pengajuan_harian_new h ON h.id = d.idpengajuan
+			WHERE h.hapus = 0
+				AND d.hapus = 0
+				AND h.status = 1
+				AND h.kategori = " . (int)$kategori . "
+				AND d.status_penerimaan = 0
+				AND d.supplier IS NOT NULL
+				AND TRIM(d.supplier) != ''
+			ORDER BY supplier_name ASC
+		";
+		$extra = $this->GlobalModel->queryManual($sql);
+		foreach ($extra as $row) {
+			$name = trim($row['supplier_name']);
+			$key = strtolower($name);
+			if (!isset($existing_names[$key])) {
+				$master[] = array(
+					'id' => 'text:' . $name,
+					'nama' => $name
+				);
+				$existing_names[$key] = true;
+			}
+		}
+
+		return $master;
+	}
+
 	public function konveksi()
 	{
 		$data = array();
@@ -73,7 +118,7 @@ class Verifikasibarangmasuk extends CI_Controller
 		$data['kategori'] = 3;
 		$data['prods'] = $this->_get_data(3);
 		$data['karyawan'] = $this->GlobalModel->getData('karyawan', array('hapus' => 0, 'status_resign' => 1));
-		$data['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
+		$data['supplier'] = $this->_get_supplier_options(3);
 		$data['sel_supplier'] = $this->input->get('supplier');
 		$data['action'] = BASEURL . 'Verifikasibarangmasuk/konveksi';
 		$data['page'] = 'newtheme/page/verifikasibarangmasuk/list';
@@ -87,7 +132,7 @@ class Verifikasibarangmasuk extends CI_Controller
 		$data['kategori'] = 2;
 		$data['prods'] = $this->_get_data(2);
 		$data['karyawan'] = $this->GlobalModel->getData('karyawan', array('hapus' => 0, 'status_resign' => 1));
-		$data['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
+		$data['supplier'] = $this->_get_supplier_options(2);
 		$data['sel_supplier'] = $this->input->get('supplier');
 		$data['action'] = BASEURL . 'Verifikasibarangmasuk/bordir';
 		$data['page'] = 'newtheme/page/verifikasibarangmasuk/list';
@@ -101,7 +146,7 @@ class Verifikasibarangmasuk extends CI_Controller
 		$data['kategori'] = 4;
 		$data['prods'] = $this->_get_data(4);
 		$data['karyawan'] = $this->GlobalModel->getData('karyawan', array('hapus' => 0, 'status_resign' => 1));
-		$data['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
+		$data['supplier'] = $this->_get_supplier_options(4);
 		$data['sel_supplier'] = $this->input->get('supplier');
 		$data['action'] = BASEURL . 'Verifikasibarangmasuk/sukabumi';
 		$data['page'] = 'newtheme/page/verifikasibarangmasuk/list';
@@ -115,7 +160,7 @@ class Verifikasibarangmasuk extends CI_Controller
 		$data['kategori'] = 1;
 		$data['prods'] = $this->_get_data(1);
 		$data['karyawan'] = $this->GlobalModel->getData('karyawan', array('hapus' => 0, 'status_resign' => 1));
-		$data['supplier'] = $this->GlobalModel->getData('master_supplier', array('hapus' => 0));
+		$data['supplier'] = $this->_get_supplier_options(1);
 		$data['sel_supplier'] = $this->input->get('supplier');
 		$data['action'] = BASEURL . 'Verifikasibarangmasuk/sablon';
 		$data['page'] = 'newtheme/page/verifikasibarangmasuk/list';
@@ -130,9 +175,14 @@ class Verifikasibarangmasuk extends CI_Controller
 				$tanggal_terima = isset($data['tanggal']) && !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d');
 				$nosj = isset($data['nosj']) && !empty($data['nosj']) ? $data['nosj'] : 'SJ-' . date('YmdHis');
 				
+				$supplier_val = isset($data['supplier']) ? $data['supplier'] : '';
+				if (strpos($supplier_val, 'text:') === 0) {
+					$supplier_val = substr($supplier_val, 5);
+				}
+
 				$it = array(
 					'tanggal' => $tanggal_terima,
-					'supplier' => $data['supplier'],
+					'supplier' => $supplier_val,
 					'nosj' => $nosj,
 					'keterangan' => 'Verifikasi Barang Masuk',
 					'jenis' => $data['jenis'],
