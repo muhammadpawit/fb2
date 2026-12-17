@@ -343,7 +343,9 @@ class Ajuanalatalat extends CI_Controller
 		$data = $this->input->post();
 		// pre($data);
 		foreach ($data['utama'] as $p) {
-			$ajuan = ($p['kebutuhan'] - $p['stok']);
+			$kebutuhan = isset($p['kebutuhan']) && $p['kebutuhan'] !== '' ? (float)$p['kebutuhan'] : 0;
+			$stok = isset($p['stok']) && $p['stok'] !== '' ? (float)$p['stok'] : 0;
+			$ajuan = ($kebutuhan - $stok);
 			$insert = array(
 				'id_persediaan' => $p['product_id'],
 				'kebutuhan'		=> $p['kebutuhan'],
