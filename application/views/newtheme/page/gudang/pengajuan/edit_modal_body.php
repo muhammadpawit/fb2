@@ -275,16 +275,29 @@
         calculateTotals();
     }
 
+    <?php
+    $edit_product_options = '<option value="">Pilih Barang</option>';
+    foreach ($products as $p) {
+        $edit_product_options .= '<option value="' . htmlspecialchars($p['product_id'], ENT_QUOTES, 'UTF-8') . '" data-nama="' . htmlspecialchars($p['nama'], ENT_QUOTES, 'UTF-8') . '" data-price="' . htmlspecialchars($p['price'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($p['nama'], ENT_QUOTES, 'UTF-8') . '</option>';
+    }
+    $edit_supplier_options = '<option value="">Pilih Supplier</option>';
+    foreach ($supplier as $s) {
+        $edit_supplier_options .= '<option value="' . htmlspecialchars($s['id'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($s['nama'], ENT_QUOTES, 'UTF-8') . '</option>';
+    }
+    ?>
+    var editProductOptionsHtml = <?php echo json_encode($edit_product_options); ?>;
+    var editSupplierOptionsHtml = <?php echo json_encode($edit_supplier_options); ?>;
+
     function addRow() {
         var html = '<tr class="item-row">' +
             '<td class="text-center"><input type="hidden" name="products['+rowIdx+'][hapus]" class="hapus-input" value="0"><button type="button" class="btn btn-sm btn-outline-danger" onclick="$(this).closest(\'tr\').remove(); calculateTotals();"><i class="fa fa-trash"></i></button></td>' +
             '<td class="text-center">-</td>' +
-            '<td><select class="form-control select2-modal brg-modal item-select" name="products['+rowIdx+'][product_id]" required style="width:100%"><option value="">Pilih Barang</option><?php foreach ($products as $p) { ?><option value="<?php echo $p['product_id'] ?>" data-nama="<?php echo htmlspecialchars($p['nama']) ?>" data-price="<?php echo $p['price'] ?>"><?php echo $p['nama'] ?></option><?php } ?></select><input type="hidden" class="item-name" name="products['+rowIdx+'][nama_item]" value=""></td>' +
+            '<td><select class="form-control select2-modal brg-modal item-select" name="products['+rowIdx+'][product_id]" required style="width:100%">' + editProductOptionsHtml + '</select><input type="hidden" class="item-name" name="products['+rowIdx+'][nama_item]" value=""></td>' +
             '<td><input type="number" step="0.01" class="form-control text-center calc" name="products['+rowIdx+'][jumlah]" required></td>' +
             '<td><input type="text" class="form-control text-center" name="products['+rowIdx+'][satuan]" value="-"></td>' +
             '<td><input type="number" class="form-control text-right calc" name="products['+rowIdx+'][harga]" value="0"></td>' +
             '<td><select name="products['+rowIdx+'][pembayaran]" class="form-control pembayaran" required><option value="1">CASH</option><option value="2">TRANSFER</option></select></td>' +
-            '<td><select class="form-control select2-modal supplier-select" name="products['+rowIdx+'][supplier_id]" style="width:100%"><option value="">Pilih Supplier</option><?php foreach ($supplier as $s) { ?><option value="<?php echo $s['id'] ?>"><?php echo $s['nama'] ?></option><?php } ?></select><input type="hidden" class="supplier-name" name="products['+rowIdx+'][supplier]" value=""></td>' +
+            '<td><select class="form-control select2-modal supplier-select" name="products['+rowIdx+'][supplier_id]" style="width:100%">' + editSupplierOptionsHtml + '</select><input type="hidden" class="supplier-name" name="products['+rowIdx+'][supplier]" value=""></td>' +
             '<td><input type="text" class="form-control" name="products['+rowIdx+'][keterangan]" value="-"></td>' +
             '<td></td>' +
             '</tr>';
